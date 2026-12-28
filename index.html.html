@@ -1,0 +1,2608 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi Area Parkir Sepeda Motor Kampus — Kelompok 4 (Opsi B: 1 SKS = 50 Menit)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --teal: #0d9488;
+      --teal-soft: #f0fdfa;
+      --emerald: #10b981;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --amber: #f59e0b;
+      --amber-dark: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --rose-border: #fecdd3;
+      --slate-dark: #0f172a;
+      --radius: 12px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .container {
+      width: 100%;
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 14px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* HEADER */
+    .header {
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .header-left .badge-kicker {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+    }
+    .header-left h1 {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .header-left .subtitle {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .clock-box {
+      background: var(--slate-dark);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 8px 14px;
+      min-width: 162px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .clock-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .clock-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+    }
+    .clock-time {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1;
+    }
+    .clock-wib {
+      font-size: 11px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    .clock-track {
+      height: 4px;
+      background: rgba(255,255,255,0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .clock-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #10b981);
+      transition: width 0.08s linear;
+    }
+
+    .status-pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: #f8fafc;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .status-pill .dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #94a3b8;
+    }
+    .status-pill.empty { background: #f8fafc; color: #475569; border-color: #cbd5e1; }
+    .status-pill.empty .dot { background: #64748b; }
+    .status-pill.filling { background: var(--emerald-soft); color: #065f46; border-color: var(--emerald-border); }
+    .status-pill.filling .dot { background: var(--emerald); }
+    .status-pill.near-full { background: var(--amber-soft); color: #92400e; border-color: var(--amber-border); }
+    .status-pill.near-full .dot { background: var(--amber); }
+    .status-pill.full { background: var(--rose-soft); color: #9f1239; border-color: var(--rose-border); }
+    .status-pill.full .dot { background: var(--rose); animation: pulseDot 1s infinite; }
+    .status-pill.done { background: var(--primary-soft); color: #1e40af; border-color: var(--primary-border); }
+    .status-pill.done .dot { background: var(--primary); }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.25); }
+    }
+
+    /* BUTTONS */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-emerald { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+    .btn-emerald:hover { background: #059669; border-color: #059669; }
+    .btn-amber { background: var(--amber-soft); color: #92400e; border-color: var(--amber-border); }
+    .btn-amber:hover { background: #fef3c7; }
+    .btn-amber-solid { background: var(--amber); color: #fff; border-color: var(--amber); }
+    .btn-amber-solid:hover { background: var(--amber-dark); }
+    .btn-soft { background: var(--primary-soft); color: #1d4ed8; border-color: var(--primary-border); }
+    .btn-soft:hover { background: #dbeafe; }
+    .btn-scenario {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .btn-scenario.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+    .btn-preset {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      background: var(--amber-soft);
+      color: #92400e;
+      border-color: var(--amber-border);
+    }
+    .btn-preset:hover { background: #fef3c7; }
+    .btn-preset.active { background: var(--amber-dark); color: #fff; border-color: var(--amber-dark); }
+    .btn-sm { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
+
+    /* CONTROL BAR */
+    .controls-card {
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+    .ctrl-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-light);
+      min-width: 78px;
+      text-transform: uppercase;
+    }
+    .ctrl-spacer { flex: 1; }
+    .select-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    select {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    /* TIMELINE SCRUBBER */
+    .timeline-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    .timeline-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .timeline-markers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .scrubber-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .scrubber-wrap input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* KPI GRID */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .kpi-card {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .kpi-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-light);
+      text-transform: uppercase;
+    }
+    .kpi-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--text-muted);
+    }
+    .kpi-badge.ok { background: var(--emerald-soft); color: #065f46; border: 1px solid var(--emerald-border); }
+    .kpi-badge.warn { background: var(--amber-soft); color: #92400e; border: 1px solid var(--amber-border); }
+    .kpi-badge.danger { background: var(--rose-soft); color: #9f1239; border: 1px solid var(--rose-border); }
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.15;
+    }
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .kpi-bar {
+      height: 5px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .kpi-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.12s ease, background 0.15s ease;
+    }
+
+    /* STAGE (ANIMASI VISUAL UTAMA) */
+    .stage-card {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .stage-header h2 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .stage-header span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .narration-banner {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-left: 4px solid var(--primary);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      color: #1e3a8a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+    }
+    .narration-banner.warn {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      border-left-color: var(--amber-dark);
+      color: #92400e;
+    }
+    .narration-banner.danger {
+      background: var(--rose-soft);
+      border-color: var(--rose-border);
+      border-left-color: var(--rose);
+      color: #9f1239;
+    }
+    .narration-banner.success {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      border-left-color: var(--emerald);
+      color: #065f46;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 335px 1fr;
+      gap: 12px;
+      position: relative;
+      align-items: stretch;
+    }
+    .stage-left {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .zone-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      background: #f8fafc;
+      position: relative;
+    }
+    .zone-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .zone-count {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    /* Gate Queue */
+    .gate-lane {
+      min-height: 50px;
+      background: repeating-linear-gradient(90deg, #e2e8f0 0, #e2e8f0 10px, #f1f5f9 10px, #f1f5f9 22px);
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+    .moto-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 5px;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+      animation: popIn 0.2s ease;
+    }
+    .moto-chip.sks-2 { background: #2563eb; }
+    .moto-chip.sks-3 { background: #0d9488; }
+    .moto-chip.sks-4 { background: #d97706; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Guard Booths */
+    .guards-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .guard-booth {
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .guard-booth.busy {
+      border-color: var(--amber);
+      background: #fffdf5;
+    }
+    .guard-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .guard-status {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .guard-status.idle { background: var(--emerald-soft); color: #065f46; }
+    .guard-status.busy { background: var(--amber-soft); color: #92400e; }
+    .guard-prog {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .guard-prog-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--amber);
+      transition: width 0.08s linear;
+    }
+    .guard-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    /* Waiting Zone */
+    .wait-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .wait-slot {
+      height: 36px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 6px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #94a3b8;
+      position: relative;
+      overflow: hidden;
+    }
+    .wait-slot.occupied {
+      border-style: solid;
+      border-color: rgba(0,0,0,0.12);
+      color: #fff;
+      animation: popIn 0.2s ease;
+    }
+    .wait-slot.sks-2 { background: #2563eb; }
+    .wait-slot.sks-3 { background: #0d9488; }
+    .wait-slot.sks-4 { background: #d97706; }
+    .wait-slot .fifo-num {
+      position: absolute;
+      top: 1px; left: 3px;
+      font-size: 8px;
+      opacity: 0.9;
+    }
+
+    /* Rejected Lane */
+    .reject-lane {
+      background: var(--rose-soft);
+      border: 1px solid var(--rose-border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      min-height: 44px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .reject-track {
+      position: relative;
+      flex: 1;
+      height: 26px;
+      overflow: hidden;
+    }
+    .reject-count-big {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--rose);
+      padding: 2px 8px;
+      border-radius: 7px;
+      background: #fff;
+      border: 1px solid var(--rose-border);
+    }
+
+    /* Parking Grid Right */
+    .stage-right {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .parking-box {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 4px;
+      align-content: start;
+      width: 100%;
+    }
+    .slot-cell {
+      height: 36px;
+      border-radius: 6px;
+      border: 1px solid #d1fae5;
+      background: #ecfdf5;
+      color: #059669;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      cursor: default;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+    }
+    .slot-cell.compact { height: 29px; }
+    .slot-cell .s-num {
+      position: absolute;
+      top: 1px;
+      left: 3px;
+      font-size: 8.5px;
+      font-weight: 700;
+      opacity: 0.85;
+      line-height: 1;
+    }
+    .slot-cell .s-sks {
+      position: absolute;
+      top: 1px;
+      right: 3px;
+      font-size: 8px;
+      font-weight: 800;
+      line-height: 1;
+      opacity: 0.95;
+    }
+    .slot-cell .s-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 4px;
+    }
+    .slot-cell.reserved {
+      background: #fef9c3;
+      border-color: #facc15;
+      color: #854d0e;
+      animation: reservedPulse 0.9s infinite alternate;
+    }
+    @keyframes reservedPulse {
+      from { background: #fef9c3; }
+      to { background: #fde047; }
+    }
+    .slot-cell.parked {
+      color: #fff;
+      border-color: rgba(0,0,0,0.12);
+    }
+    .slot-cell.parked.sks-2 { background: #2563eb; }
+    .slot-cell.parked.sks-3 { background: #0d9488; }
+    .slot-cell.parked.sks-4 { background: #d97706; }
+    .slot-cell .s-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3.5px;
+      background: rgba(0,0,0,0.22);
+    }
+    .slot-cell .s-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: rgba(255,255,255,0.88);
+    }
+    .slot-cell.just-entered {
+      transform: scale(1.06);
+      box-shadow: 0 0 0 2px #10b981;
+      z-index: 2;
+    }
+    .slot-cell.just-exited {
+      box-shadow: 0 0 0 2px #34d399;
+    }
+
+    /* Dedicated Exit Lane */
+    .exit-lane {
+      background: linear-gradient(90deg, #065f46, #047857);
+      color: #ecfdf5;
+      border-radius: 9px;
+      height: 44px;
+      padding: 0 12px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid #064e3b;
+    }
+    .exit-lane-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      z-index: 2;
+      background: rgba(6, 78, 59, 0.85);
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .exit-arrows {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      opacity: 0.22;
+      pointer-events: none;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 8px;
+      animation: slideArrows 2.4s linear infinite;
+    }
+    @keyframes slideArrows {
+      from { transform: translateX(-24px); }
+      to { transform: translateX(24px); }
+    }
+    .exit-anim-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .exit-runner {
+      position: absolute;
+      top: 50%;
+      left: 16%;
+      transform: translateY(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.28);
+      white-space: nowrap;
+      animation: rideExit 1.35s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+    }
+    .exit-runner.sks-2 { background: #2563eb; border: 1px solid #93c5fd; }
+    .exit-runner.sks-3 { background: #0d9488; border: 1px solid #5eead4; }
+    .exit-runner.sks-4 { background: #d97706; border: 1px solid #fcd34d; }
+    @keyframes rideExit {
+      0% { left: 8%; opacity: 0; transform: translateY(-50%) scale(0.85); }
+      12% { opacity: 1; transform: translateY(-50%) scale(1); }
+      85% { opacity: 1; }
+      100% { left: 96%; opacity: 0; transform: translateY(-50%) scale(0.9); }
+    }
+
+    .reject-runner {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--rose);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+      animation: rideReject 1.1s ease-in forwards;
+    }
+    @keyframes rideReject {
+      0% { left: 0%; opacity: 1; }
+      80% { opacity: 1; }
+      100% { left: 95%; opacity: 0; }
+    }
+
+    /* Legend & Log */
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      padding: 7px 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .swatch {
+      width: 12px; height: 12px; border-radius: 3px; display: inline-block;
+    }
+
+    .log-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 11px;
+    }
+    .log-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-light);
+      margin-bottom: 4px;
+    }
+    .log-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 12px;
+      color: var(--text);
+      min-height: 76px;
+    }
+    .log-list li {
+      display: flex;
+      gap: 7px;
+      align-items: baseline;
+      padding: 1px 0;
+    }
+    .log-time {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      min-width: 58px;
+    }
+    .log-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .log-tag.exit { background: var(--emerald-soft); color: #065f46; }
+    .log-tag.enter { background: var(--primary-soft); color: #1d4ed8; }
+    .log-tag.wait { background: var(--amber-soft); color: #92400e; }
+    .log-tag.reject { background: var(--rose-soft); color: #9f1239; }
+
+    /* TABS */
+    .tabs-card {
+      overflow: hidden;
+    }
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      padding: 6px 10px 0;
+      gap: 4px;
+    }
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-bottom: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 9px 9px 0 0;
+      cursor: pointer;
+    }
+    .tab-btn:hover { color: var(--text); background: #eef2f6; }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--primary);
+      border-color: var(--border);
+      margin-bottom: -1px;
+      padding-bottom: 10px;
+    }
+    .tab-panel { display: none; padding: 14px 16px; }
+    .tab-panel.active { display: block; }
+
+    /* Tab 1 layout */
+    .param-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .slider-val {
+      background: var(--primary-soft);
+      color: #1d4ed8;
+      padding: 1px 8px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 12px;
+    }
+    .slider-note {
+      font-size: 11px;
+      color: var(--text-light);
+      line-height: 1.3;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .radio-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 9px 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+    }
+    .radio-box label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .sks-info-box {
+      padding: 9px 11px;
+      background: var(--teal-soft);
+      border: 1px solid #99f6e4;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #115e59;
+    }
+
+    /* Flow diagram */
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .flow-node {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 11px;
+      transition: all 0.2s ease;
+    }
+    .flow-node.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+    }
+    .flow-node.active-warn {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+    }
+    .flow-node.active-danger {
+      border-color: var(--rose);
+      background: var(--rose-soft);
+    }
+    .flow-node.active-ok {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+    }
+    .flow-step {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text-light);
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .flow-title { font-size: 13.5px; font-weight: 800; margin-bottom: 3px; }
+    .flow-desc { font-size: 12px; color: var(--text-muted); }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    th, td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th {
+      background: #f8fafc;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    td.num, th.num { text-align: center; }
+    tr:last-child td { border-bottom: none; }
+    tr.row-highlight td { background: var(--emerald-soft); font-weight: 600; }
+    tr.row-warn td { background: var(--amber-soft); font-weight: 600; }
+
+    .badge-pass {
+      display: inline-block;
+      background: var(--emerald-soft);
+      color: #065f46;
+      border: 1px solid var(--emerald-border);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .badge-fail {
+      display: inline-block;
+      background: var(--rose-soft);
+      color: #9f1239;
+      border: 1px solid var(--rose-border);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .insight-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .insight-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      background: #f8fafc;
+      font-size: 12.5px;
+    }
+    .insight-card h4 { font-size: 13px; font-weight: 800; margin-bottom: 4px; }
+
+    .charts-compare {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .svg-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #fff;
+    }
+    .svg-box h4 {
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    /* TOOLTIP */
+    #slotTooltip {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      display: none;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      box-shadow: 0 8px 24px rgba(15,23,42,0.28);
+      max-width: 240px;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 20px 22px;
+      box-shadow: 0 20px 50px rgba(15,23,42,0.25);
+    }
+    .modal h3 { font-size: 18px; font-weight: 800; margin-bottom: 10px; }
+    .modal h4 { font-size: 13.5px; font-weight: 800; margin: 12px 0 4px; color: var(--primary); }
+    .modal p, .modal li { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+    .modal ul { padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
+
+    /* FOOTER */
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-light);
+      padding: 8px 12px;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 1080px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stage-grid { grid-template-columns: 1fr; }
+      .param-grid { grid-template-columns: 1fr; }
+      .charts-compare { grid-template-columns: 1fr; }
+      .insight-grid { grid-template-columns: 1fr; }
+      .flow-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .flow-grid { grid-template-columns: 1fr; }
+      .header-left h1 { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 1. HEADER -->
+    <header class="card header">
+      <div class="header-left">
+        <div class="badge-kicker">KELOMPOK 4 — SIMULASI DIGITAL (OPSI B: 1 SKS = 50 MENIT)</div>
+        <h1>Simulasi Area Parkir Sepeda Motor Kampus</h1>
+        <p class="subtitle">Periode pagi 07:00–12:00 WIB &bull; Durasi 2/3/4 SKS (100/150/200 mnt) &bull; Jalur keluar terpisah &bull; 100% offline</p>
+      </div>
+      <div class="header-right">
+        <div class="clock-box">
+          <div class="clock-top">
+            <div>
+              <div class="clock-label">WAKTU SIMULASI</div>
+              <div class="clock-time tabular" id="clockDisplay">07:00:00</div>
+            </div>
+            <div class="clock-wib">WIB</div>
+          </div>
+          <div class="clock-track"><div class="clock-fill" id="clockFill"></div></div>
+        </div>
+        <div class="status-pill empty" id="statusPill">
+          <span class="dot"></span>
+          <span id="statusText">Kosong</span>
+        </div>
+        <button class="btn btn-soft" id="btnGuide" type="button">Cara Baca &amp; Aturan (1 Menit)</button>
+      </div>
+    </header>
+
+    <!-- 2. BAR KONTROL -->
+    <section class="card controls-card">
+      <div class="ctrl-row">
+        <span class="ctrl-label">Skenario</span>
+        <button class="btn btn-scenario active" data-scenario="1" type="button">Skenario 1: Normal</button>
+        <button class="btn btn-scenario" data-scenario="2" type="button">Skenario 2: +Kapasitas (150)</button>
+        <button class="btn btn-scenario" data-scenario="3" type="button">Skenario 3: +1 Petugas (2)</button>
+        <button class="btn btn-scenario" data-scenario="4" type="button">Skenario 4: Jadwal Bertahap</button>
+      </div>
+      <div class="ctrl-row">
+        <span class="ctrl-label">Preset Uji</span>
+        <button class="btn btn-preset" data-preset="empty" type="button">Uji Kosong (0)</button>
+        <button class="btn btn-preset" data-preset="near" type="button">Hampir Penuh (95)</button>
+        <button class="btn btn-preset" data-preset="stress" type="button">Stress Test (200)</button>
+      </div>
+      <div class="ctrl-row">
+        <span class="ctrl-label">Pemutar</span>
+        <button class="btn btn-primary" id="btnPlay" type="button">&#9654; Mulai</button>
+        <button class="btn btn-amber-solid" id="btnPause" type="button">&#10074;&#10074; Jeda</button>
+        <button class="btn" id="btnReset" type="button">&#8634; Ulang</button>
+        <button class="btn" id="btnStep10" type="button">&#9197; +10 Menit</button>
+        <button class="btn btn-emerald" id="btnFinish" type="button">&#9889; Selesaikan Langsung</button>
+        <span class="ctrl-spacer"></span>
+        <label class="select-wrap" for="speedSelect">
+          Kecepatan:
+          <select id="speedSelect">
+            <option value="1">1x (Nyata)</option>
+            <option value="10">10x (Jelas Motornya)</option>
+            <option value="30" selected>30x (Disarankan)</option>
+            <option value="60">60x (Cepat)</option>
+            <option value="120">120x (Kilat)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="timeline-row">
+        <div class="timeline-top">
+          <span class="ctrl-label" style="min-width:auto;">Timeline Lompat Cepat (07:00 – 12:00 WIB)</span>
+          <div class="timeline-markers">
+            <button class="btn btn-sm" data-jump="0" type="button">07:00 Mulai</button>
+            <button class="btn btn-sm" data-jump="1800" type="button">07:30 Puncak</button>
+            <button class="btn btn-sm" data-jump="3600" type="button">08:00 Penuh</button>
+            <button class="btn btn-sm" data-jump="6000" type="button">08:40 Keluar!</button>
+            <button class="btn btn-sm" data-jump="10800" type="button">10:00 Gel. 2</button>
+            <button class="btn btn-sm" data-jump="18000" type="button">12:00 Akhir</button>
+          </div>
+        </div>
+        <div class="scrubber-wrap">
+          <span class="tabular" style="font-size:11px;font-weight:700;color:var(--text-light);">07:00</span>
+          <input type="range" id="timeScrubber" min="0" max="18000" step="60" value="0" />
+          <span class="tabular" style="font-size:11px;font-weight:700;color:var(--text-light);">12:00</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. EMPAT KARTU KPI -->
+    <section class="kpi-grid">
+      <div class="card kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-title">Slot Terisi (Occupancy)</span>
+          <span class="kpi-badge tabular" id="kpiOccPct">0%</span>
+        </div>
+        <div class="kpi-value tabular" id="kpiOccVal">0 / 100</div>
+        <div class="kpi-bar"><div class="kpi-bar-fill" id="kpiOccBar"></div></div>
+        <div class="kpi-sub tabular" id="kpiOccSub">Kosong: 100 &bull; Dipesan petugas: 0</div>
+      </div>
+
+      <div class="card kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-title">Perputaran Motor (Turnover)</span>
+          <span class="kpi-badge tabular" id="kpiWaveBadge">SKS 2/3/4</span>
+        </div>
+        <div class="kpi-value tabular" id="kpiEntered">0 masuk</div>
+        <div class="kpi-sub tabular" id="kpiTurnSub">Keluar: 0 &bull; Parkir: 0 &bull; Datang: 0/150</div>
+      </div>
+
+      <div class="card kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-title">Antrean Saat Ini</span>
+          <span class="kpi-badge tabular" id="kpiQueueBadge">Normal</span>
+        </div>
+        <div class="kpi-value tabular" style="font-size:20px;">
+          <span id="kpiGateQ" style="color:var(--primary);">0</span> Gerbang &nbsp;&bull;&nbsp;
+          <span id="kpiWaitQ" style="color:var(--amber-dark);">0/10</span> Tunggu
+        </div>
+        <div class="kpi-sub tabular" id="kpiQueueSub">Maks gerbang: 0 &bull; Maks tunggu: 0</div>
+      </div>
+
+      <div class="card kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-title">Ditolak / Dialihkan</span>
+          <span class="kpi-badge ok" id="kpiBalanceBadge">&#10003; DATA SEIMBANG</span>
+        </div>
+        <div class="kpi-value tabular" style="color:var(--rose);" id="kpiRejected">0</div>
+        <div class="kpi-sub tabular" id="kpiBalanceEq" title="Gate + Diproses + Parkir + Tunggu + Ditolak + Keluar = Datang">0 + 0 + 0 + 0 + 0 + 0 = 0</div>
+      </div>
+    </section>
+
+    <!-- 4. PANGGUNG ANIMASI VISUAL UTAMA -->
+    <section class="card stage-card">
+      <div class="stage-header">
+        <div>
+          <h2>Simulasi Visual Langsung: Motor Masuk &rarr; Diperiksa &rarr; Parkir &rarr; Keluar</h2>
+          <span>Arahkan kursor ke slot yang terisi untuk melihat ID motor, paket SKS, jam masuk, jam keluar, dan sisa waktu parkir.</span>
+        </div>
+      </div>
+
+      <div class="narration-banner" id="narrationBanner">
+        <span id="narrationText">Siap dimulai (07:00 WIB). Klik <b>Mulai</b> untuk melihat motor datang tiap gelombang, diperiksa 30 detik/motor, lalu keluar lewat Jalur Khusus Keluar.</span>
+      </div>
+
+      <div class="stage-grid">
+        <!-- KIRI: JALAN MASUK, POS PETUGAS, ZONA TUNGGU, DITOLAK -->
+        <div class="stage-left">
+          <div class="zone-box">
+            <div class="zone-title">
+              <span>1. Jalan Masuk &amp; Antrean Gerbang</span>
+              <span class="zone-count tabular" id="gateCountBadge">0 motor</span>
+            </div>
+            <div class="gate-lane" id="gateLane">
+              <span style="font-size:11px;color:#64748b;">Gerbang kosong — belum ada motor mengantre.</span>
+            </div>
+          </div>
+
+          <div class="zone-box">
+            <div class="zone-title">
+              <span>2. Pos Petugas (Periksa Manual)</span>
+              <span class="zone-count tabular" id="guardCountBadge">1 pos</span>
+            </div>
+            <div class="guards-wrap" id="guardsWrap"></div>
+          </div>
+
+          <div class="zone-box">
+            <div class="zone-title">
+              <span>3. Zona Tunggu (FIFO Maks. <span id="waitCapLabel">10</span>)</span>
+              <span class="zone-count tabular" id="waitCountBadge">0 / 10</span>
+            </div>
+            <div class="wait-grid" id="waitGrid"></div>
+          </div>
+
+          <div class="zone-box" style="background:var(--rose-soft);border-color:var(--rose-border);">
+            <div class="zone-title" style="color:#9f1239;">
+              <span>4. Jalur Dialihkan / Ditolak</span>
+              <span class="zone-count tabular" style="background:#ffe4e6;color:#9f1239;" id="rejectBadge">Parkir &amp; tunggu penuh</span>
+            </div>
+            <div class="reject-lane">
+              <div class="reject-track" id="rejectTrack">
+                <span style="font-size:10.5px;color:#be123c;opacity:0.75;">&larr; Motor ke-11+ saat penuh dialihkan ke luar</span>
+              </div>
+              <div class="reject-count-big tabular" id="rejectStageCount">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KANAN: GRID SLOT PARKIR + JALUR KHUSUS KELUAR -->
+        <div class="stage-right">
+          <div class="parking-box">
+            <div class="zone-title" style="margin-bottom:0;">
+              <span>Area Parkir Sepeda Motor (Grid Dinamis: <span id="gridCapLabel">100</span> Slot)</span>
+              <span class="zone-count tabular" style="background:var(--emerald-soft);color:#065f46;border:1px solid var(--emerald-border);" id="gridOccLabel">0 terisi &bull; 100 kosong</span>
+            </div>
+            <div class="slots-grid" id="slotsGrid"></div>
+          </div>
+
+          <div class="exit-lane">
+            <div class="exit-arrows">&rarr; &rarr; &rarr; &rarr; &rarr; &rarr; &rarr; &rarr; &rarr;</div>
+            <div class="exit-lane-label">JALUR KHUSUS KELUAR &rarr; (Slot otomatis kosong kembali)</div>
+            <div class="exit-anim-layer" id="exitAnimLayer"></div>
+            <div class="exit-lane-label tabular" id="exitLaneCounter">Keluar: 0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEGENDA WARNA SKS -->
+      <div class="legend-row">
+        <span class="legend-item"><span class="swatch" style="background:#2563eb;"></span>Biru: 2 SKS / 100 mnt (40%)</span>
+        <span class="legend-item"><span class="swatch" style="background:#0d9488;"></span>Teal: 3 SKS / 150 mnt (40%)</span>
+        <span class="legend-item"><span class="swatch" style="background:#d97706;"></span>Oranye: 4 SKS / 200 mnt (20%)</span>
+        <span class="legend-item"><span class="swatch" style="background:#facc15;"></span>Kuning: Dipesan Petugas</span>
+        <span class="legend-item"><span class="swatch" style="background:#ecfdf5;border:1px solid #10b981;"></span>Hijau muda: Kosong</span>
+        <span class="legend-item"><span class="swatch" style="background:#e11d48;"></span>Merah: Ditolak / Dialihkan</span>
+      </div>
+
+      <!-- LOG AKTIVITAS TERBARU -->
+      <div class="log-box">
+        <div class="log-title">Log Aktivitas Terbaru (Real-Time)</div>
+        <ul class="log-list tabular" id="logList">
+          <li><span class="log-time">07:00:00</span><span class="log-tag enter">Mulai</span><span>Sistem siap dijalankan. Belum ada aktivitas kendaraan.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5. PANEL PARAMETER & TAB ANALISIS -->
+    <section class="card tabs-card">
+      <div class="tabs-bar" role="tablist">
+        <button class="tab-btn active" data-tab="tab-params" type="button">1. Parameter &amp; Alur Logika</button>
+        <button class="tab-btn" data-tab="tab-chart" type="button">2. Grafik &amp; Tabel Waktu (07:00–12:00)</button>
+        <button class="tab-btn" data-tab="tab-compare" type="button">3. Perbandingan 4 Skenario</button>
+        <button class="tab-btn" data-tab="tab-tests" type="button">4. Bukti Pengujian Otomatis (6 Uji)</button>
+      </div>
+
+      <!-- TAB 1 -->
+      <div class="tab-panel active" id="tab-params">
+        <div class="param-grid">
+          <div class="slider-group">
+            <h3 style="font-size:14px;font-weight:800;">Input &amp; Asumsi (Bisa Diubah Bebas)</h3>
+
+            <div class="slider-item">
+              <div class="slider-head"><span>Kapasitas Parkir (Slot)</span><span class="slider-val tabular" id="valCap">100 slot</span></div>
+              <input type="range" id="inCap" min="10" max="200" step="5" value="100" />
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-head"><span>Petugas / Jalur Masuk</span><span class="slider-val tabular" id="valGuards">1 petugas</span></div>
+              <input type="range" id="inGuards" min="1" max="2" step="1" value="1" />
+              <span class="slider-note">Maks. 2 petugas karena 2 jalur = 120 motor/30 mnt, jauh di atas puncak 70 motor.</span>
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-head"><span>Total Kendaraan Datang</span><span class="slider-val tabular" id="valTotal">150 motor</span></div>
+              <input type="range" id="inTotal" min="0" max="250" step="5" value="150" />
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-head"><span>Waktu Periksa Petugas</span><span class="slider-val tabular" id="valCheck">30 detik</span></div>
+              <input type="range" id="inCheck" min="10" max="60" step="5" value="30" />
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-head"><span>Batas Zona Tunggu</span><span class="slider-val tabular" id="valWait">10 motor</span></div>
+              <input type="range" id="inWait" min="0" max="30" step="1" value="10" />
+            </div>
+
+            <div class="radio-box">
+              <div style="font-size:11px;font-weight:800;color:var(--text-light);text-transform:uppercase;">Pola Kedatangan</div>
+              <label><input type="radio" name="pattern" value="normal" checked /> Normal (40 &ndash; 70 &ndash; 40 | 07:00&ndash;08:30)</label>
+              <label><input type="radio" name="pattern" value="staggered" /> Bertahap (50 &ndash; 50 &ndash; jeda &ndash; 50 | 10:00)</label>
+            </div>
+
+            <div class="sks-info-box">
+              <b>Paket Tetap SKS (Opsi B: 1 SKS = 50 mnt):</b><br />
+              Pola berulang <span class="tabular">[2, 3, 2, 3, 4]</span> tiap gelombang (rasio 40%:40%:20%):
+              <b>2 SKS = 100 mnt</b>, <b>3 SKS = 150 mnt</b>, <b>4 SKS = 200 mnt</b> (rata-rata 140 mnt).
+            </div>
+          </div>
+
+          <div>
+            <h3 style="font-size:14px;font-weight:800;margin-bottom:8px;">Alur Logika Gerbang &amp; Prioritas (Live)</h3>
+            <div class="flow-grid" id="flowGrid">
+              <div class="flow-node" id="fn-arrive">
+                <div class="flow-step">Langkah 1</div>
+                <div class="flow-title">Kedatangan</div>
+                <div class="flow-desc">Motor tiba sesuai gelombang. Jika seri, ID terkecil didahulukan (FIFO).</div>
+              </div>
+              <div class="flow-node" id="fn-gate">
+                <div class="flow-step">Langkah 2</div>
+                <div class="flow-title">Antre Gerbang</div>
+                <div class="flow-desc">Slot masih ada, tetapi semua petugas sibuk memeriksa motor lain.</div>
+              </div>
+              <div class="flow-node" id="fn-guard">
+                <div class="flow-step">Langkah 3</div>
+                <div class="flow-title">Pos Petugas</div>
+                <div class="flow-desc">Memeriksa 30 dtk dan mengunci 1 slot kosong terkecil (anti-rebutan).</div>
+              </div>
+              <div class="flow-node" id="fn-wait">
+                <div class="flow-step">Langkah 4</div>
+                <div class="flow-title">Zona Tunggu (FIFO)</div>
+                <div class="flow-desc">Saat slot 100% penuh, maks. 10 motor menunggu &amp; jadi prioritas utama.</div>
+              </div>
+              <div class="flow-node" id="fn-reject">
+                <div class="flow-step">Langkah 5</div>
+                <div class="flow-title">Ditolak / Masuk Slot</div>
+                <div class="flow-desc">Ke-11+ saat penuh dialihkan; yang lolos menempati slot sesuai durasi SKS.</div>
+              </div>
+              <div class="flow-node" id="fn-exit">
+                <div class="flow-step">Langkah 6</div>
+                <div class="flow-title">Jalur Khusus Keluar</div>
+                <div class="flow-desc">Saat jam keluar tiba, slot otomatis kosong tanpa antre di petugas masuk.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2 -->
+      <div class="tab-panel" id="tab-chart">
+        <div class="svg-box">
+          <h4>Grafik Keterisian (%), Antrean Gerbang, Zona Tunggu &amp; Penolakan Kumulatif (07:00–12:00 WIB)</h4>
+          <div id="liveChartWrap"></div>
+        </div>
+        <div class="table-wrap">
+          <table class="tabular">
+            <thead>
+              <tr>
+                <th>Jam WIB</th>
+                <th class="num">Datang Kum.</th>
+                <th class="num">Terisi / Slot</th>
+                <th class="num">Antre Gerbang</th>
+                <th class="num">Zona Tunggu</th>
+                <th class="num">Keluar Kum.</th>
+                <th class="num">Ditolak Kum.</th>
+                <th>Keterangan Singkat</th>
+              </tr>
+            </thead>
+            <tbody id="snapshotTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 3 -->
+      <div class="tab-panel" id="tab-compare">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+          <h3 style="font-size:14px;font-weight:800;">Perbandingan Hasil 4 Skenario (Opsi B: 1 SKS = 50 Menit, 07:00–12:00 WIB)</h3>
+          <button class="btn btn-primary" id="btnRunCompare" type="button">Jalankan &amp; Bandingkan Keempat Skenario</button>
+        </div>
+        <div class="table-wrap">
+          <table class="tabular">
+            <thead>
+              <tr>
+                <th>Skenario</th>
+                <th class="num">Slot</th>
+                <th class="num">Petugas</th>
+                <th class="num">Masuk (%)</th>
+                <th class="num">Ditolak (%)</th>
+                <th class="num">Keluar (&le;12:00)</th>
+                <th class="num">Parkir (12:00)</th>
+                <th class="num">Antre Gerbang Maks.</th>
+                <th class="num">Tunggu Penuh Maks.</th>
+              </tr>
+            </thead>
+            <tbody id="compareTableBody"></tbody>
+          </table>
+        </div>
+        <div class="charts-compare">
+          <div class="svg-box">
+            <h4>Masuk vs Ditolak (Motor)</h4>
+            <div id="compareChart1"></div>
+          </div>
+          <div class="svg-box">
+            <h4>Antre Gerbang Maks. vs Zona Tunggu Maks.</h4>
+            <div id="compareChart2"></div>
+          </div>
+        </div>
+        <div class="insight-grid">
+          <div class="insight-card" style="border-color:var(--rose-border);background:var(--rose-soft);">
+            <h4 style="color:#9f1239;">Mengapa Skenario 3 Tetap Menolak 40?</h4>
+            Menambah 1 petugas (1 &rarr; 2) menaikkan kapasitas periksa ke 120 motor/30 mnt sehingga <b>antre gerbang turun ke 0</b>, namun kapasitas lahan tetap 100 slot sehingga 40 motor tetap ditolak.
+          </div>
+          <div class="insight-card" style="border-color:var(--primary-border);background:var(--primary-soft);">
+            <h4 style="color:#1e40af;">Mengapa Skenario 2 Butuh 150 Slot?</h4>
+            Karena pada logika SKS (2 SKS = 100 mnt), motor pertama baru keluar pukul <b>08:40</b>. Sebelum itu seluruh 150 motor sudah tiba sehingga 130 slot tidak cukup untuk 0 penolakan.
+          </div>
+          <div class="insight-card" style="border-color:var(--emerald-border);background:var(--emerald-soft);">
+            <h4 style="color:#065f46;">Skenario 4 Hemat, Tapi Ada Syaratnya</h4>
+            Jadwal bertahap menampung seluruh 150 motor tanpa biaya lahan atau petugas tambahan, namun <b>butuh disiplin jadwal kuliah &amp; jeda minimal 2 jam</b> (08:00 &rarr; 10:00).
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4 -->
+      <div class="tab-panel" id="tab-tests">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+          <h3 style="font-size:14px;font-weight:800;">Bukti Pengujian Otomatis Engine Simulasi (6 Kondisi Uji)</h3>
+          <button class="btn btn-emerald" id="btnRunTests" type="button">Jalankan 6 Pengujian Otomatis</button>
+        </div>
+        <div class="table-wrap">
+          <table class="tabular">
+            <thead>
+              <tr>
+                <th class="num">No</th>
+                <th>Kondisi Uji</th>
+                <th>Input</th>
+                <th>Harapan</th>
+                <th>Hasil Aktual</th>
+                <th class="num">Status</th>
+              </tr>
+            </thead>
+            <tbody id="testsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      Kelompok 4 — Simulasi Digital, Pendidikan Informatika &middot; STKIP PGRI Pacitan | Erwin Dwi Insani Graha &middot; Fina Aprilia &middot; Galang Akbar Widjanarko &middot; Aska Valentino
+    </footer>
+  </div>
+
+  <!-- TOOLTIP SLOT -->
+  <div id="slotTooltip"></div>
+
+  <!-- MODAL PANDUAN -->
+  <div class="modal-backdrop" id="guideModal">
+    <div class="modal">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;">
+        <h3>Cara Baca &amp; Aturan Simulasi (1 Menit)</h3>
+        <button class="btn btn-sm" id="btnCloseGuide" type="button">Tutup &times;</button>
+      </div>
+      <h4>1. Dua Jam yang Berbeda (Jangan Dicampur!)</h4>
+      <ul>
+        <li><b>Jam Gerbang (cepat):</b> Petugas memeriksa <b>30 detik/motor</b> (kapasitas 60 motor per 30 menit).</li>
+        <li><b>Jam Parkir SKS (lama):</b> Baru berjalan setelah motor masuk slot &mdash; <b>2 SKS = 100 mnt</b>, <b>3 SKS = 150 mnt</b>, <b>4 SKS = 200 mnt</b>.</li>
+      </ul>
+      <h4>2. Beda Antrean Gerbang vs Zona Tunggu</h4>
+      <ul>
+        <li><b>Antrean Gerbang:</b> Slot parkir masih kosong, tetapi petugas sedang sibuk memeriksa motor lain (masalah kecepatan layanan).</li>
+        <li><b>Zona Tunggu (maks. 10):</b> Slot parkir sudah <b>100% penuh</b>. Saat ada motor keluar, penghuni terlama Zona Tunggu wajib masuk duluan (FIFO).</li>
+      </ul>
+      <h4>3. Rumus Keseimbangan 6 Status</h4>
+      <p>Kapan pun simulasi berhenti (termasuk batas 12:00 WIB), tidak ada motor yang hilang atau terhitung ganda:<br />
+      <b>Datang = Antre Gerbang + Diproses + Parkir + Zona Tunggu + Ditolak + Keluar</b></p>
+      <h4>4. Batasan Sistem Manual &amp; Kelompok 4</h4>
+      <p>Pemeriksaan dilakukan manual oleh petugas (tanpa palang elektrik/sensor), jalur keluar terpisah, mahasiswa &amp; dosen setara (FIFO), dan motor yang menunggu dianggap tidak pergi sendiri. Disusun oleh <b>Erwin Dwi Insani Graha</b>, <b>Fina Aprilia</b>, <b>Galang Akbar Widjanarko</b>, dan <b>Aska Valentino</b>.</p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const END_TIME = 18000; // 07:00:00 -> 12:00:00 WIB (5 jam)
+      const SKS_CYCLE = [2, 3, 2, 3, 4]; // 40% : 40% : 20%
+      const SKS_COLORS = { 2: '#2563eb', 3: '#0d9488', 4: '#d97706' };
+      const KEY_TIMES = [
+        { t: 0, label: '07:00', note: 'Awal pengamatan' },
+        { t: 1800, label: '07:30', note: 'Akhir Gel. A / mulai puncak' },
+        { t: 3600, label: '08:00', note: 'Puncak Gel. B / cek penuh' },
+        { t: 5400, label: '08:30', note: 'Akhir kedatangan normal' },
+        { t: 6000, label: '08:40', note: 'Arus keluar 2 SKS dimulai' },
+        { t: 7200, label: '09:00', note: 'Transisi FIFO & keluar' },
+        { t: 9000, label: '09:30', note: 'Keluar 3 SKS dimulai' },
+        { t: 10800, label: '10:00', note: 'Gel. 2 (Skenario 4)' },
+        { t: 12600, label: '10:30', note: 'Akhir Gel. 2' },
+        { t: 14400, label: '11:00', note: 'Mayoritas sudah keluar' },
+        { t: 16200, label: '11:30', note: 'Sisa kuliah 4 SKS' },
+        { t: 18000, label: '12:00', note: 'Batas akhir pengamatan' }
+      ];
+
+      function fmtClock(sec) {
+        const total = 7 * 3600 + Math.max(0, Math.floor(sec));
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+      function fmtHM(sec) {
+        return fmtClock(sec).slice(0, 5);
+      }
+      function motorSvg(size = 14) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="5.5" cy="17.5" r="3"></circle>
+          <circle cx="18.5" cy="17.5" r="3"></circle>
+          <path d="M8.5 17.5h4.5l3-6.5h-4"></path>
+          <path d="M16 11l2.5 6.5"></path>
+          <path d="M15 7h3"></path>
+        </svg>`;
+      }
+
+      // Pembagian bilangan bulat tepat ke beberapa gelombang agar jumlah = totalVehicles
+      function splitCounts(total, weights) {
+        const sumW = weights.reduce((a, b) => a + b, 0);
+        const raw = weights.map(w => (total * w) / sumW);
+        const floors = raw.map(v => Math.floor(v));
+        let rem = total - floors.reduce((a, b) => a + b, 0);
+        const order = raw.map((v, i) => ({ i, frac: v - floors[i] })).sort((a, b) => b.frac - a.frac);
+        for (let k = 0; k < rem; k++) floors[order[k].i] += 1;
+        return floors;
+      }
+
+      // Generate daftar kendaraan deterministik
+      function buildSchedule(cfg) {
+        const vehicles = [];
+        let idCounter = 1;
+        const pushWave = (startSec, count, label) => {
+          if (count <= 0) return;
+          for (let i = 0; i < count; i++) {
+            const sks = SKS_CYCLE[i % 5];
+            const arrivalTime = startSec + Math.round((i * 1800) / count);
+            vehicles.push({
+              id: idCounter,
+              code: 'M-' + String(idCounter).padStart(3, '0'),
+              wave: label,
+              sks,
+              duration: sks * 50 * 60,
+              arrivalTime,
+              status: 'scheduled',
+              slotIndex: -1,
+              parkStartTime: -1,
+              exitTime: -1,
+              checkStartTime: -1,
+              finishCheckTime: -1
+            });
+            idCounter++;
+          }
+        };
+
+        if (cfg.pattern === 'staggered') {
+          const [c1a, c1b, c2] = splitCounts(cfg.total, [50, 50, 50]);
+          pushWave(0, c1a, '1a');
+          pushWave(1800, c1b, '1b');
+          pushWave(10800, c2, '2');
+        } else {
+          const [cA, cB, cC] = splitCounts(cfg.total, [40, 70, 40]);
+          pushWave(0, cA, 'A');
+          pushWave(1800, cB, 'B');
+          pushWave(3600, cC, 'C');
+        }
+
+        vehicles.sort((a, b) => (a.arrivalTime - b.arrivalTime) || (a.id - b.id));
+        return vehicles;
+      }
+
+      // Engine Simulasi Deterministik (Step 1 detik)
+      function createSimulation(cfg) {
+        const vehicles = buildSchedule(cfg);
+        const arrivalsByTime = new Map();
+        for (const v of vehicles) {
+          if (!arrivalsByTime.has(v.arrivalTime)) arrivalsByTime.set(v.arrivalTime, []);
+          arrivalsByTime.get(v.arrivalTime).push(v);
+        }
+
+        const slots = Array.from({ length: cfg.capacity }, (_, i) => ({
+          index: i,
+          state: 'empty', // empty | reserved | parked
+          vehicleId: null,
+          changedAt: -999
+        }));
+
+        const guards = Array.from({ length: cfg.guards }, (_, i) => ({
+          index: i,
+          busy: false,
+          vehicle: null,
+          slotIndex: -1,
+          startTime: -1,
+          finishTime: -1
+        }));
+
+        const sim = {
+          cfg: { ...cfg },
+          t: -1,
+          vehicles,
+          arrivalsByTime,
+          slots,
+          guards,
+          gateQueue: [],
+          waitingQueue: [],
+          arrivedCount: 0,
+          parkedCount: 0,
+          reservedCount: 0,
+          rejectedCount: 0,
+          exitedCount: 0,
+          maxGateQ: 0,
+          maxWaitQ: 0,
+          history: [], // tiap 60 detik
+          keySnapshots: {},
+          logs: [],
+          recentExits: [],
+          recentRejects: [],
+          fifoAudit: null,
+          firstExitTime: null,
+          firstFullTime: null,
+          invariantOk: true
+        };
+
+        function addLog(sec, type, msg) {
+          sim.logs.unshift({ sec, type, msg });
+          if (sim.logs.length > 6) sim.logs.pop();
+        }
+
+        function countChecking() {
+          let c = 0;
+          for (const g of sim.guards) if (g.busy) c++;
+          return c;
+        }
+
+        function findSmallestEmptySlot() {
+          for (let i = 0; i < sim.slots.length; i++) {
+            if (sim.slots[i].state === 'empty') return i;
+          }
+          return -1;
+        }
+
+        function recordSnapshot(sec) {
+          const snap = {
+            t: sec,
+            arrived: sim.arrivedCount,
+            parked: sim.parkedCount,
+            reserved: sim.reservedCount,
+            occPct: sim.cfg.capacity > 0 ? Math.round((sim.parkedCount / sim.cfg.capacity) * 100) : 0,
+            gateQ: sim.gateQueue.length,
+            waitQ: sim.waitingQueue.length,
+            exited: sim.exitedCount,
+            rejected: sim.rejectedCount
+          };
+          if (sec % 60 === 0) sim.history.push(snap);
+          if (KEY_TIMES.some(k => k.t === sec)) sim.keySnapshots[sec] = snap;
+        }
+
+        function stepOneSecond(sec, emitVisuals) {
+          sim.t = sec;
+
+          // 1. PROSES KELUAR (Jalur Khusus Keluar)
+          for (let i = 0; i < sim.slots.length; i++) {
+            const slot = sim.slots[i];
+            if (slot.state === 'parked') {
+              const v = sim.vehicles[slot.vehicleId - 1];
+              if (v && v.exitTime <= sec) {
+                slot.state = 'empty';
+                slot.vehicleId = null;
+                slot.changedAt = sec;
+                v.status = 'exited';
+                sim.parkedCount--;
+                sim.exitedCount++;
+                if (sim.firstExitTime === null) sim.firstExitTime = sec;
+                if (emitVisuals) {
+                  sim.recentExits.push({ code: v.code, sks: v.sks, slot: i + 1 });
+                }
+                if (sim.exitedCount <= 3 || sim.waitingQueue.length > 0 || sec % 300 === 0) {
+                  addLog(sec, 'exit', `${v.code} (${v.sks} SKS) keluar lewat Jalur Khusus → Slot #${i + 1} kosong.`);
+                }
+              }
+            }
+          }
+
+          // 2. SELESAI PEMERIKSAAN PETUGAS
+          for (const g of sim.guards) {
+            if (g.busy && g.finishTime <= sec) {
+              const v = g.vehicle;
+              const sIdx = g.slotIndex;
+              sim.slots[sIdx].state = 'parked';
+              sim.slots[sIdx].changedAt = sec;
+              sim.reservedCount--;
+              sim.parkedCount++;
+              v.status = 'parked';
+              v.parkStartTime = sec;
+              v.exitTime = sec + v.duration;
+              g.busy = false;
+              g.vehicle = null;
+              g.slotIndex = -1;
+              if (sim.parkedCount === sim.cfg.capacity && sim.firstFullTime === null) {
+                sim.firstFullTime = sec;
+                addLog(sec, 'wait', `PARKIR PENUH 100% (${sim.parkedCount}/${sim.cfg.capacity})!`);
+              }
+              if (v.id <= 4 || v.id % 25 === 0) {
+                addLog(sec, 'enter', `${v.code} (${v.sks} SKS) masuk Slot #${sIdx + 1} (keluar ${fmtHM(v.exitTime)}).`);
+              }
+            }
+          }
+
+          // 3. MOTOR BARU TIBA PADA DETIK t
+          const arrivedNow = (sim.arrivalsByTime.get(sec) || []).slice().sort((a, b) => a.id - b.id);
+          sim.arrivedCount += arrivedNow.length;
+
+          // 4. PERALIHAN STATUS SAAT SLOT HABIS
+          let availableSlots = sim.cfg.capacity - sim.parkedCount - sim.reservedCount;
+          if (availableSlots <= 0 && sim.gateQueue.length > 0) {
+            while (sim.gateQueue.length > 0) {
+              const moved = sim.gateQueue.shift();
+              if (sim.waitingQueue.length < sim.cfg.waitCap) {
+                moved.status = 'waiting';
+                sim.waitingQueue.push(moved);
+              } else {
+                moved.status = 'rejected';
+                sim.rejectedCount++;
+                if (emitVisuals) sim.recentRejects.push({ code: moved.code });
+                addLog(sec, 'reject', `${moved.code} dialihkan (Zona Tunggu penuh).`);
+              }
+            }
+            addLog(sec, 'wait', `Slot habis! Motor antre gerbang bergeser ke Zona Tunggu (${sim.waitingQueue.length}/${sim.cfg.waitCap}).`);
+          }
+
+          // 5. PROSES MOTOR BARU TIBA
+          for (const v of arrivedNow) {
+            availableSlots = sim.cfg.capacity - sim.parkedCount - sim.reservedCount;
+            if (availableSlots > 0) {
+              const idleGuard = sim.guards.find(g => !g.busy);
+              if (idleGuard && sim.gateQueue.length === 0 && sim.waitingQueue.length === 0) {
+                const sIdx = findSmallestEmptySlot();
+                sim.slots[sIdx].state = 'reserved';
+                sim.slots[sIdx].vehicleId = v.id;
+                sim.slots[sIdx].changedAt = sec;
+                sim.reservedCount++;
+                v.status = 'checking';
+                v.slotIndex = sIdx;
+                v.checkStartTime = sec;
+                v.finishCheckTime = sec + sim.cfg.checkDuration;
+                idleGuard.busy = true;
+                idleGuard.vehicle = v;
+                idleGuard.slotIndex = sIdx;
+                idleGuard.startTime = sec;
+                idleGuard.finishTime = sec + sim.cfg.checkDuration;
+              } else {
+                v.status = 'gate';
+                sim.gateQueue.push(v);
+              }
+            } else {
+              if (sim.waitingQueue.length < sim.cfg.waitCap) {
+                v.status = 'waiting';
+                sim.waitingQueue.push(v);
+              } else {
+                v.status = 'rejected';
+                sim.rejectedCount++;
+                if (emitVisuals) sim.recentRejects.push({ code: v.code });
+                if (sim.rejectedCount <= 3 || sim.rejectedCount % 10 === 0) {
+                  addLog(sec, 'reject', `${v.code} (${v.sks} SKS) ditolak/dialihkan (parkir & tunggu penuh).`);
+                }
+              }
+            }
+          }
+
+          // 6. ALOKASI PETUGAS YANG IDLE (PRIORITAS ZONA TUNGGU -> ANTREAN GERBANG, FIFO)
+          for (const g of sim.guards) {
+            if (g.busy) continue;
+            availableSlots = sim.cfg.capacity - sim.parkedCount - sim.reservedCount;
+            if (availableSlots <= 0) break;
+            let nextV = null;
+            let fromWait = false;
+            if (sim.waitingQueue.length > 0) {
+              nextV = sim.waitingQueue.shift();
+              fromWait = true;
+            } else if (sim.gateQueue.length > 0) {
+              nextV = sim.gateQueue.shift();
+            }
+            if (!nextV) break;
+            const sIdx = findSmallestEmptySlot();
+            sim.slots[sIdx].state = 'reserved';
+            sim.slots[sIdx].vehicleId = nextV.id;
+            sim.slots[sIdx].changedAt = sec;
+            sim.reservedCount++;
+            nextV.status = 'checking';
+            nextV.slotIndex = sIdx;
+            nextV.checkStartTime = sec;
+            nextV.finishCheckTime = sec + sim.cfg.checkDuration;
+            g.busy = true;
+            g.vehicle = nextV;
+            g.slotIndex = sIdx;
+            g.startTime = sec;
+            g.finishTime = sec + sim.cfg.checkDuration;
+
+            if (fromWait) {
+              if (!sim.fifoAudit) sim.fifoAudit = [];
+              sim.fifoAudit.push(nextV.code);
+              addLog(sec, 'enter', `${nextV.code} dari Zona Tunggu (FIFO) dipanggil ke Pos ${g.index + 1} → Kunci Slot #${sIdx + 1}.`);
+            }
+          }
+
+          // 7. Rekam maksimum, invariant & snapshot
+          if (sim.gateQueue.length > sim.maxGateQ) sim.maxGateQ = sim.gateQueue.length;
+          if (sim.waitingQueue.length > sim.maxWaitQ) sim.maxWaitQ = sim.waitingQueue.length;
+
+          const checkingCount = countChecking();
+          const sumAll = sim.gateQueue.length + checkingCount + sim.parkedCount + sim.waitingQueue.length + sim.rejectedCount + sim.exitedCount;
+          if (sumAll !== sim.arrivedCount || sim.parkedCount < 0 || sim.parkedCount > sim.cfg.capacity) {
+            sim.invariantOk = false;
+          }
+          recordSnapshot(sec);
+        }
+
+        sim.advanceTo = function (targetSec, emitVisuals = false) {
+          const clamped = Math.max(0, Math.min(END_TIME, Math.floor(targetSec)));
+          while (sim.t < clamped) {
+            stepOneSecond(sim.t + 1, emitVisuals);
+          }
+        };
+
+        // Inisialisasi t = 0
+        sim.advanceTo(0, false);
+        return sim;
+      }
+
+      // STATE UI
+      const defaultCfg = {
+        capacity: 100,
+        guards: 1,
+        total: 150,
+        checkDuration: 30,
+        waitCap: 10,
+        pattern: 'normal'
+      };
+      let currentCfg = { ...defaultCfg };
+      let currentScenario = '1';
+      let sim = createSimulation(currentCfg);
+      let playing = false;
+      let speed = 30;
+      let rafId = null;
+      let lastTs = null;
+      let simFloatTime = 0;
+
+      // DOM REFS
+      const $ = id => document.getElementById(id);
+      const clockDisplay = $('clockDisplay');
+      const clockFill = $('clockFill');
+      const statusPill = $('statusPill');
+      const statusText = $('statusText');
+      const slotsGrid = $('slotsGrid');
+      const tooltip = $('slotTooltip');
+
+      let slotNodes = [];
+      function rebuildSlotsGrid() {
+        const cap = currentCfg.capacity;
+        const cols = cap <= 50 ? 10 : cap <= 100 ? 10 : cap <= 150 ? 15 : 20;
+        slotsGrid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+        slotsGrid.innerHTML = '';
+        slotNodes = [];
+        const compact = cap > 100;
+        for (let i = 0; i < cap; i++) {
+          const cell = document.createElement('div');
+          cell.className = 'slot-cell' + (compact ? ' compact' : '');
+          cell.dataset.index = String(i);
+          cell.innerHTML = `<span class="s-num">${i + 1}</span><span class="s-sks"></span><span class="s-icon"></span><div class="s-bar" style="display:none;"><div class="s-bar-fill"></div></div>`;
+          cell.addEventListener('mouseenter', onSlotHover);
+          cell.addEventListener('mousemove', onSlotMove);
+          cell.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
+          slotsGrid.appendChild(cell);
+          slotNodes.push(cell);
+        }
+        $('gridCapLabel').textContent = String(cap);
+      }
+
+      function onSlotHover(e) {
+        const idx = Number(e.currentTarget.dataset.index);
+        const slot = sim.slots[idx];
+        if (!slot || slot.state === 'empty') {
+          tooltip.innerHTML = `<b>Slot #${idx + 1}</b><br>Status: Kosong (siap dipakai)`;
+        } else if (slot.state === 'reserved') {
+          const v = sim.vehicles[slot.vehicleId - 1];
+          tooltip.innerHTML = `<b>Slot #${idx + 1} (Dipesan Petugas)</b><br>Motor: ${v.code} (${v.sks} SKS / ${v.sks * 50} mnt)<br>Sedang diperiksa di gerbang...`;
+        } else {
+          const v = sim.vehicles[slot.vehicleId - 1];
+          const remMin = Math.max(0, Math.ceil((v.exitTime - sim.t) / 60));
+          tooltip.innerHTML = `<b>Slot #${idx + 1} &mdash; ${v.code}</b><br>Paket: ${v.sks} SKS (${v.sks * 50} mnt)<br>Masuk: ${fmtClock(v.parkStartTime)}<br>Keluar: ${fmtClock(v.exitTime)}<br>Sisa: <b>${remMin} menit</b>`;
+        }
+        tooltip.style.display = 'block';
+        onSlotMove(e);
+      }
+      function onSlotMove(e) {
+        tooltip.style.left = Math.min(window.innerWidth - 250, e.clientX + 12) + 'px';
+        tooltip.style.top = Math.min(window.innerHeight - 110, e.clientY + 12) + 'px';
+      }
+
+      function spawnExitRunner(item) {
+        const layer = $('exitAnimLayer');
+        if (layer.children.length > 8) return;
+        const el = document.createElement('div');
+        el.className = `exit-runner sks-${item.sks}`;
+        el.innerHTML = `${motorSvg(13)} <span>${item.code} (${item.sks} SKS) keluar!</span>`;
+        layer.appendChild(el);
+        setTimeout(() => { el.remove(); }, 1380);
+      }
+
+      function spawnRejectRunner(item) {
+        const track = $('rejectTrack');
+        if (track.querySelectorAll('.reject-runner').length > 4) return;
+        const el = document.createElement('div');
+        el.className = 'reject-runner';
+        el.innerHTML = `${motorSvg(11)} ${item.code}`;
+        track.appendChild(el);
+        setTimeout(() => { el.remove(); }, 1120);
+      }
+
+      function getNarration() {
+        const t = sim.t;
+        const isStag = currentCfg.pattern === 'staggered';
+        if (sim.cfg.total === 0) return { cls: '', text: 'Uji Kosong aktif: tidak ada kendaraan yang datang. Seluruh slot tetap 0% tanpa error.' };
+        if (t >= END_TIME) {
+          return {
+            cls: 'success',
+            text: `<b>Selesai (12:00 WIB):</b> ${sim.exitedCount + sim.parkedCount} motor berhasil masuk, ${sim.exitedCount} sudah keluar, ${sim.parkedCount} masih parkir (lewat 12:00), dan <b>${sim.rejectedCount} ditolak</b>.`
+          };
+        }
+        if (sim.rejectedCount > 0 && t < 6000) {
+          return { cls: 'danger', text: `<b>${fmtHM(t)} WIB &bull; PARKIR PENUH 100%!</b> Zona Tunggu ${sim.waitingQueue.length}/${sim.cfg.waitCap} terisi; motor yang datang berikutnya langsung dialihkan (${sim.rejectedCount} ditolak).` };
+        }
+        if (t >= 6000 && t < 7200 && sim.firstExitTime !== null && !isStag) {
+          return { cls: 'success', text: `<b>08:40 WIB &bull; ARUS KELUAR DIMULAI!</b> Motor 2 SKS keluar lewat Jalur Khusus Keluar, slot kosong langsung diisi prioritas FIFO dari Zona Tunggu.` };
+        }
+        if (isStag && t >= 10800 && t < 12600) {
+          return { cls: 'success', text: `<b>10:00 WIB (Skenario 4) &bull; Gelombang 2 tiba!</b> Sebagian besar motor Gelombang 1 sudah keluar &rarr; kapasitas mencukupi tanpa penolakan.` };
+        }
+        if (t >= 1800 && t < 3600) {
+          return {
+            cls: isStag ? '' : 'warn',
+            text: isStag
+              ? `<b>07:30–08:00 WIB &bull; Gelombang 1b (50 motor).</b> Kapasitas petugas 60 motor/30 mnt &rarr; antre gerbang tetap 0.`
+              : `<b>07:30–08:00 WIB &bull; Puncak Gelombang B!</b> Jika petugas hanya 1 (maks 60 motor/30 mnt), antre gerbang terbentuk dari selisih kedatangan.`
+          };
+        }
+        if (t < 1800) {
+          return { cls: '', text: `<b>07:00–07:30 WIB &bull; Gelombang awal tiba.</b> Petugas memeriksa ${sim.cfg.checkDuration} detik/motor dan mengunci 1 slot kosong terkecil.` };
+        }
+        return { cls: '', text: `<b>${fmtHM(t)} WIB &bull; Arus keluar bertahap.</b> Motor 2, 3, dan 4 SKS keluar sesuai waktu selesainya lewat jalur terpisah.` };
+      }
+
+      function renderUI(flushVisuals = false) {
+        const cap = sim.cfg.capacity;
+        const occPct = cap > 0 ? Math.round((sim.parkedCount / cap) * 100) : 0;
+        const emptySlots = Math.max(0, cap - sim.parkedCount - sim.reservedCount);
+        const checkingCount = sim.guards.reduce((a, g) => a + (g.busy ? 1 : 0), 0);
+        const enteredTotal = checkingCount + sim.parkedCount + sim.exitedCount;
+
+        // Clock & status
+        clockDisplay.textContent = fmtClock(sim.t);
+        clockFill.style.width = ((sim.t / END_TIME) * 100).toFixed(2) + '%';
+        $('timeScrubber').value = String(sim.t);
+
+        let stCls = 'empty', stLbl = 'Kosong';
+        if (sim.t >= END_TIME) { stCls = 'done'; stLbl = 'Selesai (12:00)'; }
+        else if (sim.parkedCount >= cap && cap > 0) { stCls = 'full'; stLbl = 'PENUH 100%'; }
+        else if (occPct >= 85) { stCls = 'near-full'; stLbl = 'Hampir Penuh'; }
+        else if (sim.parkedCount > 0 || checkingCount > 0) { stCls = 'filling'; stLbl = 'Mulai Terisi'; }
+        statusPill.className = 'status-pill ' + stCls;
+        statusText.textContent = stLbl;
+
+        // KPI
+        $('kpiOccVal').textContent = `${sim.parkedCount} / ${cap}`;
+        $('kpiOccPct').textContent = `${occPct}%`;
+        $('kpiOccPct').className = 'kpi-badge tabular ' + (occPct >= 100 ? 'danger' : occPct >= 85 ? 'warn' : occPct > 0 ? 'ok' : '');
+        const barFill = $('kpiOccBar');
+        barFill.style.width = Math.min(100, occPct) + '%';
+        barFill.style.background = occPct >= 100 ? 'var(--rose)' : occPct >= 85 ? 'var(--amber)' : 'var(--primary)';
+        $('kpiOccSub').innerHTML = `Kosong: ${emptySlots} &bull; Dipesan petugas: ${sim.reservedCount}`;
+
+        $('kpiEntered').textContent = `${enteredTotal} masuk`;
+        $('kpiTurnSub').innerHTML = `Keluar: ${sim.exitedCount} &bull; Parkir: ${sim.parkedCount} &bull; Datang: ${sim.arrivedCount}/${sim.cfg.total}`;
+
+        $('kpiGateQ').textContent = String(sim.gateQueue.length);
+        $('kpiWaitQ').textContent = `${sim.waitingQueue.length}/${sim.cfg.waitCap}`;
+        $('kpiQueueSub').innerHTML = `Maks gerbang: ${sim.maxGateQ} &bull; Maks tunggu: ${sim.maxWaitQ}`;
+        $('kpiQueueBadge').textContent = sim.waitingQueue.length >= sim.cfg.waitCap && sim.cfg.waitCap > 0 ? 'Tunggu Penuh' : sim.gateQueue.length > 0 ? 'Gerbang Padat' : 'Lancar';
+        $('kpiQueueBadge').className = 'kpi-badge tabular ' + (sim.waitingQueue.length >= sim.cfg.waitCap && sim.cfg.waitCap > 0 ? 'danger' : sim.gateQueue.length > 0 ? 'warn' : 'ok');
+
+        $('kpiRejected').textContent = String(sim.rejectedCount);
+        const sumAll = sim.gateQueue.length + checkingCount + sim.parkedCount + sim.waitingQueue.length + sim.rejectedCount + sim.exitedCount;
+        const ok = sim.invariantOk && sumAll === sim.arrivedCount;
+        $('kpiBalanceBadge').textContent = ok ? '✓ DATA SEIMBANG' : '⚠ CEK DATA';
+        $('kpiBalanceBadge').className = ok ? 'kpi-badge ok' : 'kpi-badge danger';
+        $('kpiBalanceEq').textContent = `${sim.gateQueue.length} + ${checkingCount} + ${sim.parkedCount} + ${sim.waitingQueue.length} + ${sim.rejectedCount} + ${sim.exitedCount} = ${sim.arrivedCount}`;
+
+        // Narration
+        const nar = getNarration();
+        $('narrationBanner').className = 'narration-banner ' + nar.cls;
+        $('narrationText').innerHTML = nar.text;
+
+        // Stage Left: Gate Queue
+        $('gateCountBadge').textContent = `${sim.gateQueue.length} motor`;
+        const gateLane = $('gateLane');
+        if (sim.gateQueue.length === 0) {
+          gateLane.innerHTML = `<span style="font-size:11px;color:#64748b;">Gerbang kosong &mdash; tidak ada motor mengantre.</span>`;
+        } else {
+          const shown = sim.gateQueue.slice(0, 12);
+          gateLane.innerHTML = shown.map(v => `<span class="moto-chip sks-${v.sks}">${motorSvg(11)}${v.code}</span>`).join('')
+            + (sim.gateQueue.length > 12 ? `<span style="font-size:10.5px;font-weight:700;color:#475569;">+${sim.gateQueue.length - 12} lagi</span>` : '');
+        }
+
+        // Stage Left: Guard Booths
+        $('guardCountBadge').textContent = `${sim.cfg.guards} pos`;
+        $('guardsWrap').innerHTML = sim.guards.map(g => {
+          if (!g.busy) {
+            return `<div class="guard-booth">
+              <div class="guard-head"><span>Petugas ${g.index + 1}</span><span class="guard-status idle">Siap</span></div>
+              <div class="guard-prog"><div class="guard-prog-fill" style="width:0%"></div></div>
+              <div class="guard-meta"><span>Menunggu motor berikutnya...</span><span>${sim.cfg.checkDuration} dtk/mtr</span></div>
+            </div>`;
+          }
+          const v = g.vehicle;
+          const pct = Math.min(100, Math.round(((sim.t - g.startTime) / sim.cfg.checkDuration) * 100));
+          return `<div class="guard-booth busy">
+            <div class="guard-head"><span>Petugas ${g.index + 1} &bull; ${v.code} (${v.sks} SKS)</span><span class="guard-status busy">Memeriksa</span></div>
+            <div class="guard-prog"><div class="guard-prog-fill" style="width:${pct}%"></div></div>
+            <div class="guard-meta"><span>Kunci Slot #${g.slotIndex + 1}</span><span class="tabular">${Math.max(0, g.finishTime - sim.t)} dtk lagi</span></div>
+          </div>`;
+        }).join('');
+
+        // Stage Left: Waiting Zone
+        $('waitCapLabel').textContent = String(sim.cfg.waitCap);
+        $('waitCountBadge').textContent = `${sim.waitingQueue.length} / ${sim.cfg.waitCap}`;
+        const displayWait = Math.min(Math.max(sim.cfg.waitCap, 10), 20);
+        let wHtml = '';
+        for (let i = 0; i < displayWait; i++) {
+          if (i >= sim.cfg.waitCap) {
+            wHtml += `<div class="wait-slot" style="opacity:0.25;">&mdash;</div>`;
+          } else if (i < sim.waitingQueue.length) {
+            const v = sim.waitingQueue[i];
+            wHtml += `<div class="wait-slot occupied sks-${v.sks}" title="FIFO #${i + 1}: ${v.code} (${v.sks} SKS)"><span class="fifo-num">#${i + 1}</span>${motorSvg(12)}<span>${v.code}</span></div>`;
+          } else {
+            wHtml += `<div class="wait-slot">${i + 1}</div>`;
+          }
+        }
+        $('waitGrid').innerHTML = wHtml;
+        $('rejectStageCount').textContent = String(sim.rejectedCount);
+        $('exitLaneCounter').textContent = `Keluar: ${sim.exitedCount}`;
+
+        // Stage Right: Parking Grid
+        $('gridOccLabel').textContent = `${sim.parkedCount} terisi • ${emptySlots} kosong`;
+        const compact = cap > 100;
+        for (let i = 0; i < cap; i++) {
+          const slot = sim.slots[i];
+          const node = slotNodes[i];
+          if (!node) continue;
+          const sksEl = node.children[1];
+          const iconEl = node.children[2];
+          const barEl = node.children[3];
+          const barFillEl = barEl.firstChild;
+
+          if (slot.state === 'empty') {
+            node.className = 'slot-cell' + (compact ? ' compact' : '') + (sim.t - slot.changedAt <= 4 ? ' just-exited' : '');
+            sksEl.textContent = '';
+            iconEl.innerHTML = '';
+            barEl.style.display = 'none';
+          } else if (slot.state === 'reserved') {
+            node.className = 'slot-cell reserved' + (compact ? ' compact' : '');
+            sksEl.textContent = '🔒';
+            iconEl.innerHTML = compact ? '' : '<span style="font-size:9px;font-weight:800;">POS</span>';
+            barEl.style.display = 'none';
+          } else {
+            const v = sim.vehicles[slot.vehicleId - 1];
+            const remRatio = Math.max(0, Math.min(1, (v.exitTime - sim.t) / v.duration));
+            node.className = `slot-cell parked sks-${v.sks}` + (compact ? ' compact' : '') + (sim.t - slot.changedAt <= 3 ? ' just-entered' : '');
+            sksEl.textContent = String(v.sks);
+            iconEl.innerHTML = motorSvg(compact ? 11 : 13);
+            barEl.style.display = 'block';
+            barFillEl.style.width = (remRatio * 100).toFixed(1) + '%';
+          }
+        }
+
+        // Visual runners (throttled when fast)
+        if (flushVisuals) {
+          const exits = sim.recentExits.splice(0, 3);
+          sim.recentExits.length = 0;
+          exits.forEach(spawnExitRunner);
+          const rejs = sim.recentRejects.splice(0, 2);
+          sim.recentRejects.length = 0;
+          rejs.forEach(spawnRejectRunner);
+        } else {
+          sim.recentExits.length = 0;
+          sim.recentRejects.length = 0;
+        }
+
+        // Logs
+        if (sim.logs.length > 0) {
+          $('logList').innerHTML = sim.logs.slice(0, 5).map(l =>
+            `<li><span class="log-time">${fmtClock(l.sec)}</span><span class="log-tag ${l.type}">${l.type === 'exit' ? 'Keluar' : l.type === 'enter' ? 'Masuk' : l.type === 'wait' ? 'Tunggu' : 'Ditolak'}</span><span>${l.msg}</span></li>`
+          ).join('');
+        }
+
+        // Flow node highlight (Tab 1)
+        const setFn = (id, cls) => { $(id).className = 'flow-node' + (cls ? ' ' + cls : ''); };
+        setFn('fn-arrive', sim.t < 5400 || (currentCfg.pattern === 'staggered' && sim.t >= 10800 && sim.t <= 12600) ? 'active' : '');
+        setFn('fn-gate', sim.gateQueue.length > 0 ? 'active-warn' : '');
+        setFn('fn-guard', checkingCount > 0 ? 'active' : '');
+        setFn('fn-wait', sim.waitingQueue.length > 0 ? 'active-warn' : '');
+        setFn('fn-reject', sim.rejectedCount > 0 ? 'active-danger' : '');
+        setFn('fn-exit', sim.exitedCount > 0 ? 'active-ok' : '');
+      }
+
+      // TAB 2: GRAFIK SVG & TABEL SNAPSHOT
+      function renderChartAndTable() {
+        const data = sim.history;
+        const W = 900, H = 220, padL = 44, padR = 20, padT = 18, padB = 30;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
+        const xOf = t => padL + (t / END_TIME) * plotW;
+        const yPct = p => padT + plotH - (Math.min(100, Math.max(0, p)) / 100) * plotH;
+
+        const pathOcc = data.map((d, i) => `${i === 0 ? 'M' : 'L'}${xOf(d.t).toFixed(1)},${yPct(d.occPct).toFixed(1)}`).join(' ');
+        const maxQScale = Math.max(15, currentCfg.waitCap, sim.maxGateQ, sim.maxWaitQ, sim.rejectedCount > 0 ? Math.min(100, sim.rejectedCount) : 15);
+        const yQ = v => padT + plotH - (Math.min(maxQScale, v) / maxQScale) * plotH;
+        const pathGate = data.map((d, i) => `${i === 0 ? 'M' : 'L'}${xOf(d.t).toFixed(1)},${yQ(d.gateQ).toFixed(1)}`).join(' ');
+        const pathWait = data.map((d, i) => `${i === 0 ? 'M' : 'L'}${xOf(d.t).toFixed(1)},${yQ(d.waitQ).toFixed(1)}`).join(' ');
+        const pathRej = data.map((d, i) => `${i === 0 ? 'M' : 'L'}${xOf(d.t).toFixed(1)},${yQ(d.rejected).toFixed(1)}`).join(' ');
+
+        const curX = xOf(sim.t).toFixed(1);
+        const xTicks = [0, 3600, 7200, 10800, 14400, 18000].map(t =>
+          `<line x1="${xOf(t)}" y1="${padT}" x2="${xOf(t)}" y2="${padT + plotH}" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+           <text x="${xOf(t)}" y="${H - 8}" font-size="11" fill="#64748b" text-anchor="middle">${fmtHM(t)}</text>`
+        ).join('');
+
+        $('liveChartWrap').innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
+            ${xTicks}
+            <line x1="${padL}" y1="${yPct(100)}" x2="${W - padR}" y2="${yPct(100)}" stroke="#e11d48" stroke-dasharray="5,4" stroke-width="1.3"/>
+            <text x="${padL - 6}" y="${yPct(100) + 4}" font-size="10.5" fill="#e11d48" text-anchor="end">100%</text>
+            <text x="${padL - 6}" y="${yPct(50) + 4}" font-size="10.5" fill="#64748b" text-anchor="end">50%</text>
+            <text x="${padL - 6}" y="${yPct(0) + 4}" font-size="10.5" fill="#64748b" text-anchor="end">0%</text>
+            <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#94a3b8"/>
+            ${pathOcc ? `<path d="${pathOcc}" fill="none" stroke="#2563eb" stroke-width="2.5"/>` : ''}
+            ${pathGate ? `<path d="${pathGate}" fill="none" stroke="#0d9488" stroke-width="1.8" stroke-dasharray="4,2"/>` : ''}
+            ${pathWait ? `<path d="${pathWait}" fill="none" stroke="#d97706" stroke-width="1.8"/>` : ''}
+            ${pathRej ? `<path d="${pathRej}" fill="none" stroke="#e11d48" stroke-width="1.8"/>` : ''}
+            <line x1="${curX}" y1="${padT}" x2="${curX}" y2="${padT + plotH}" stroke="#0f172a" stroke-width="1.5"/>
+          </svg>
+          <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:11.5px;margin-top:4px;color:#475569;font-weight:600;">
+            <span style="color:#2563eb;">&#9473; Keterisian (%)</span>
+            <span style="color:#0d9488;">- - Antre Gerbang</span>
+            <span style="color:#d97706;">&#9473; Zona Tunggu</span>
+            <span style="color:#e11d48;">&#9473; Ditolak Kumulatif</span>
+          </div>`;
+
+        // Tabel Snapshot
+        $('snapshotTableBody').innerHTML = KEY_TIMES.map(k => {
+          const s = sim.keySnapshots[k.t];
+          if (!s) {
+            return `<tr style="opacity:0.5;"><td>${k.label}</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td>${k.note}</td></tr>`;
+          }
+          const cls = s.parked >= currentCfg.capacity && currentCfg.capacity > 0 ? 'row-warn' : '';
+          return `<tr class="${cls}">
+            <td><b>${k.label}</b></td>
+            <td class="num">${s.arrived}</td>
+            <td class="num">${s.parked} / ${currentCfg.capacity} (${s.occPct}%)</td>
+            <td class="num">${s.gateQ}</td>
+            <td class="num">${s.waitQ}</td>
+            <td class="num">${s.exited}</td>
+            <td class="num">${s.rejected}</td>
+            <td>${k.note}</td>
+          </tr>`;
+        }).join('');
+      }
+
+      // TAB 3: PERBANDINGAN 4 SKENARIO
+      function runCompare() {
+        const scenarios = [
+          { name: '1. Normal', cfg: { capacity: 100, guards: 1, total: 150, checkDuration: 30, waitCap: 10, pattern: 'normal' } },
+          { name: '2. Tambah Kapasitas', cfg: { capacity: 150, guards: 1, total: 150, checkDuration: 30, waitCap: 10, pattern: 'normal' } },
+          { name: '3. +1 Petugas (2)', cfg: { capacity: 100, guards: 2, total: 150, checkDuration: 30, waitCap: 10, pattern: 'normal' } },
+          { name: '4. Jadwal Bertahap', cfg: { capacity: 100, guards: 1, total: 150, checkDuration: 30, waitCap: 10, pattern: 'staggered' } }
+        ];
+        const results = scenarios.map(s => {
+          const eng = createSimulation(s.cfg);
+          eng.advanceTo(END_TIME, false);
+          const masuk = eng.exitedCount + eng.parkedCount;
+          return {
+            name: s.name,
+            slot: s.cfg.capacity,
+            guards: s.cfg.guards,
+            masuk,
+            masukPct: ((masuk / 150) * 100).toFixed(1).replace('.', ','),
+            ditolak: eng.rejectedCount,
+            ditolakPct: ((eng.rejectedCount / 150) * 100).toFixed(1).replace('.', ','),
+            keluar: eng.exitedCount,
+            parkir: eng.parkedCount,
+            maxGate: eng.maxGateQ,
+            maxWait: eng.maxWaitQ
+          };
+        });
+
+        $('compareTableBody').innerHTML = results.map((r, i) => `
+          <tr class="${i === 3 ? 'row-highlight' : i === 2 ? 'row-warn' : ''}">
+            <td><b>${r.name}</b></td>
+            <td class="num">${r.slot}</td>
+            <td class="num">${r.guards}</td>
+            <td class="num">${r.masuk} (${r.masukPct}%)</td>
+            <td class="num" style="color:${r.ditolak > 0 ? 'var(--rose)' : 'inherit'};">${r.ditolak} (${r.ditolakPct}%)</td>
+            <td class="num">${r.keluar}</td>
+            <td class="num">${r.parkir}</td>
+            <td class="num">${r.maxGate}</td>
+            <td class="num">${r.maxWait}</td>
+          </tr>`).join('');
+
+        // Bar SVG Chart 1: Masuk vs Ditolak
+        const bars1 = results.map((r, idx) => {
+          const x = 35 + idx * 96;
+          const hM = (r.masuk / 150) * 120;
+          const hD = (r.ditolak / 150) * 120;
+          return `<rect x="${x}" y="${140 - hM}" width="28" height="${hM}" fill="#2563eb" rx="3"/>
+                  <text x="${x + 14}" y="${135 - hM}" font-size="10.5" fill="#1e40af" text-anchor="middle" font-weight="700">${r.masuk}</text>
+                  <rect x="${x + 32}" y="${140 - hD}" width="28" height="${hD}" fill="#e11d48" rx="3"/>
+                  <text x="${x + 46}" y="${135 - hD}" font-size="10.5" fill="#9f1239" text-anchor="middle" font-weight="700">${r.ditolak}</text>
+                  <text x="${x + 30}" y="158" font-size="10.5" fill="#475569" text-anchor="middle">Sk. ${idx + 1}</text>`;
+        }).join('');
+        $('compareChart1').innerHTML = `<svg viewBox="0 0 420 175" style="width:100%;height:auto;"><line x1="20" y1="140" x2="405" y2="140" stroke="#94a3b8"/>${bars1}</svg>`;
+
+        // Bar SVG Chart 2: Max Gate vs Max Wait
+        const bars2 = results.map((r, idx) => {
+          const x = 35 + idx * 96;
+          const hG = (r.maxGate / 12) * 115;
+          const hW = (r.maxWait / 12) * 115;
+          return `<rect x="${x}" y="${140 - hG}" width="28" height="${hG}" fill="#0d9488" rx="3"/>
+                  <text x="${x + 14}" y="${135 - hG}" font-size="10.5" fill="#0f766e" text-anchor="middle" font-weight="700">${r.maxGate}</text>
+                  <rect x="${x + 32}" y="${140 - hW}" width="28" height="${hW}" fill="#d97706" rx="3"/>
+                  <text x="${x + 46}" y="${135 - hW}" font-size="10.5" fill="#92400e" text-anchor="middle" font-weight="700">${r.maxWait}</text>
+                  <text x="${x + 30}" y="158" font-size="10.5" fill="#475569" text-anchor="middle">Sk. ${idx + 1}</text>`;
+        }).join('');
+        $('compareChart2').innerHTML = `<svg viewBox="0 0 420 175" style="width:100%;height:auto;"><line x1="20" y1="140" x2="405" y2="140" stroke="#94a3b8"/>${bars2}</svg>`;
+      }
+
+      // TAB 4: 6 PENGUJIAN OTOMATIS
+      function runTests() {
+        const t1 = createSimulation({ capacity: 100, guards: 1, total: 0, checkDuration: 30, waitCap: 10, pattern: 'normal' });
+        t1.advanceTo(END_TIME);
+
+        const t2 = createSimulation({ capacity: 100, guards: 1, total: 95, checkDuration: 30, waitCap: 10, pattern: 'normal' });
+        t2.advanceTo(END_TIME);
+
+        const t3 = createSimulation({ capacity: 100, guards: 1, total: 150, checkDuration: 30, waitCap: 10, pattern: 'normal' });
+        t3.advanceTo(END_TIME);
+
+        const t4 = createSimulation({ capacity: 100, guards: 1, total: 150, checkDuration: 30, waitCap: 10, pattern: 'normal' });
+        t4.advanceTo(7200);
+        const fifoList = t4.fifoAudit || [];
+        const fifoOrderOk = fifoList.length >= 2 && Number(fifoList[0].slice(2)) < Number(fifoList[1].slice(2));
+
+        const t5 = createSimulation({ capacity: 100, guards: 1, total: 200, checkDuration: 30, waitCap: 10, pattern: 'normal' });
+        t5.advanceTo(END_TIME);
+
+        const cfgs = [
+          { capacity: 100, guards: 1, total: 150, checkDuration: 30, waitCap: 10, pattern: 'normal' },
+          { capacity: 150, guards: 1, total: 150, checkDuration: 30, waitCap: 10, pattern: 'normal' },
+          { capacity: 100, guards: 2, total: 150, checkDuration: 30, waitCap: 10, pattern: 'normal' },
+          { capacity: 100, guards: 1, total: 150, checkDuration: 30, waitCap: 10, pattern: 'staggered' }
+        ];
+        const allOk = cfgs.every(c => {
+          const e = createSimulation(c);
+          e.advanceTo(END_TIME);
+          return e.invariantOk && (e.exitedCount + e.parkedCount + e.rejectedCount === c.total);
+        });
+
+        const rows = [
+          { no: 1, name: 'Parkir Kosong', input: '0 motor, 100 slot', expect: 'Terisi 0%, bebas error', actual: `Terisi ${t1.parkedCount}, ditolak ${t1.rejectedCount}, invariant ${t1.invariantOk ? 'OK' : 'ERR'}`, pass: t1.parkedCount === 0 && t1.invariantOk },
+          { no: 2, name: 'Hampir Penuh', input: '95 motor, 100 slot', expect: '95 masuk, 0 ditolak', actual: `${t2.exitedCount + t2.parkedCount} masuk, ${t2.rejectedCount} ditolak`, pass: (t2.exitedCount + t2.parkedCount) === 95 && t2.rejectedCount === 0 },
+          { no: 3, name: 'Penuh & Lewat Batas', input: '150 motor, 100 slot, 1 pos', expect: '110 masuk, 10 tunggu, 40 tolak', actual: `${t3.exitedCount + t3.parkedCount} masuk, maks tunggu ${t3.maxWaitQ}, ${t3.rejectedCount} tolak`, pass: (t3.exitedCount + t3.parkedCount) === 110 && t3.rejectedCount === 40 && t3.maxWaitQ === 10 },
+          { no: 4, name: 'Arus Keluar & FIFO', input: 'Cek pukul 09:00 WIB', expect: 'Slot turun & urutan tunggu FIFO', actual: `Keluar ${t4.exitedCount}, urutan awal: ${fifoList.slice(0, 3).join(' → ')}`, pass: t4.exitedCount > 0 && fifoOrderOk },
+          { no: 5, name: 'Lonjakan Ekstrem', input: '200 motor, 100 slot, 1 pos', expect: 'Ditolak naik, nol nilai minus', actual: `Ditolak ${t5.rejectedCount}, invariant ${t5.invariantOk ? 'OK' : 'ERR'}`, pass: t5.rejectedCount > 40 && t5.invariantOk },
+          { no: 6, name: 'Keseimbangan Data', input: 'Seluruh 4 skenario', expect: '6 status = total datang tiap detik', actual: allOk ? 'Semua 4 skenario seimbang 100%' : 'Ada selisih data', pass: allOk }
+        ];
+
+        $('testsTableBody').innerHTML = rows.map(r => `
+          <tr>
+            <td class="num">${r.no}</td>
+            <td><b>${r.name}</b></td>
+            <td>${r.input}</td>
+            <td>${r.expect}</td>
+            <td>${r.actual}</td>
+            <td class="num"><span class="${r.pass ? 'badge-pass' : 'badge-fail'}">${r.pass ? '✓ LULUS' : '✗ GAGAL'}</span></td>
+          </tr>`).join('');
+      }
+
+      // KONTROL & ANIMASI LOOP
+      function syncSlidersToUI() {
+        $('inCap').value = currentCfg.capacity;
+        $('inGuards').value = currentCfg.guards;
+        $('inTotal').value = currentCfg.total;
+        $('inCheck').value = currentCfg.checkDuration;
+        $('inWait').value = currentCfg.waitCap;
+        $('valCap').textContent = `${currentCfg.capacity} slot`;
+        $('valGuards').textContent = `${currentCfg.guards} petugas`;
+        $('valTotal').textContent = `${currentCfg.total} motor`;
+        $('valCheck').textContent = `${currentCfg.checkDuration} detik`;
+        $('valWait').textContent = `${currentCfg.waitCap} motor`;
+        document.querySelectorAll('input[name="pattern"]').forEach(r => {
+          r.checked = r.value === currentCfg.pattern;
+        });
+      }
+
+      function pauseSim() {
+        playing = false;
+        lastTs = null;
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      }
+
+      function resetSim() {
+        pauseSim();
+        sim = createSimulation(currentCfg);
+        simFloatTime = 0;
+        rebuildSlotsGrid();
+        $('exitAnimLayer').innerHTML = '';
+        renderUI(false);
+        renderChartAndTable();
+      }
+
+      function loop(ts) {
+        if (!playing) return;
+        if (lastTs === null) lastTs = ts;
+        const dt = Math.min(0.1, (ts - lastTs) / 1000);
+        lastTs = ts;
+        simFloatTime = Math.min(END_TIME, simFloatTime + dt * speed);
+        const target = Math.floor(simFloatTime);
+        if (target > sim.t) {
+          sim.advanceTo(target, speed <= 60);
+          renderUI(speed <= 60);
+          if (sim.t % 60 === 0 || target >= END_TIME) {
+            if ($('tab-chart').classList.contains('active')) renderChartAndTable();
+          }
+        }
+        if (sim.t >= END_TIME) {
+          pauseSim();
+          renderChartAndTable();
+          return;
+        }
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function playSim() {
+        if (sim.t >= END_TIME) resetSim();
+        if (playing) return;
+        playing = true;
+        lastTs = null;
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function jumpTo(targetSec) {
+        pauseSim();
+        if (targetSec < sim.t) {
+          sim = createSimulation(currentCfg);
+          rebuildSlotsGrid();
+        }
+        sim.advanceTo(targetSec, false);
+        simFloatTime = sim.t;
+        renderUI(false);
+        renderChartAndTable();
+      }
+
+      function applyScenario(id) {
+        currentScenario = id;
+        document.querySelectorAll('.btn-scenario').forEach(b => b.classList.toggle('active', b.dataset.scenario === id));
+        document.querySelectorAll('.btn-preset').forEach(b => b.classList.remove('active'));
+        if (id === '1') currentCfg = { capacity: 100, guards: 1, total: 150, checkDuration: 30, waitCap: 10, pattern: 'normal' };
+        if (id === '2') currentCfg = { capacity: 150, guards: 1, total: 150, checkDuration: 30, waitCap: 10, pattern: 'normal' };
+        if (id === '3') currentCfg = { capacity: 100, guards: 2, total: 150, checkDuration: 30, waitCap: 10, pattern: 'normal' };
+        if (id === '4') currentCfg = { capacity: 100, guards: 1, total: 150, checkDuration: 30, waitCap: 10, pattern: 'staggered' };
+        syncSlidersToUI();
+        resetSim();
+      }
+
+      function applyPreset(p) {
+        document.querySelectorAll('.btn-scenario').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.btn-preset').forEach(b => b.classList.toggle('active', b.dataset.preset === p));
+        if (p === 'empty') currentCfg = { ...currentCfg, capacity: 100, guards: 1, total: 0, pattern: 'normal' };
+        if (p === 'near') currentCfg = { ...currentCfg, capacity: 100, guards: 1, total: 95, pattern: 'normal' };
+        if (p === 'stress') currentCfg = { ...currentCfg, capacity: 100, guards: 1, total: 200, pattern: 'normal' };
+        syncSlidersToUI();
+        resetSim();
+      }
+
+      // EVENT LISTENERS
+      document.querySelectorAll('.btn-scenario').forEach(btn => btn.addEventListener('click', () => applyScenario(btn.dataset.scenario)));
+      document.querySelectorAll('.btn-preset').forEach(btn => btn.addEventListener('click', () => applyPreset(btn.dataset.preset)));
+      $('btnPlay').addEventListener('click', playSim);
+      $('btnPause').addEventListener('click', pauseSim);
+      $('btnReset').addEventListener('click', resetSim);
+      $('btnStep10').addEventListener('click', () => jumpTo(Math.min(END_TIME, sim.t + 600)));
+      $('btnFinish').addEventListener('click', () => jumpTo(END_TIME));
+      $('speedSelect').addEventListener('change', e => { speed = Number(e.target.value); });
+      $('timeScrubber').addEventListener('input', e => jumpTo(Number(e.target.value)));
+      document.querySelectorAll('[data-jump]').forEach(btn => btn.addEventListener('click', () => jumpTo(Number(btn.dataset.jump))));
+
+      // Sliders
+      const onParamChange = () => {
+        currentCfg.capacity = Number($('inCap').value);
+        currentCfg.guards = Number($('inGuards').value);
+        currentCfg.total = Number($('inTotal').value);
+        currentCfg.checkDuration = Number($('inCheck').value);
+        currentCfg.waitCap = Number($('inWait').value);
+        syncSlidersToUI();
+        document.querySelectorAll('.btn-scenario, .btn-preset').forEach(b => b.classList.remove('active'));
+        resetSim();
+      };
+      ['inCap', 'inGuards', 'inTotal', 'inCheck', 'inWait'].forEach(id => $(id).addEventListener('input', onParamChange));
+      document.querySelectorAll('input[name="pattern"]').forEach(r => r.addEventListener('change', () => {
+        currentCfg.pattern = r.value;
+        resetSim();
+      }));
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          $(btn.dataset.tab).classList.add('active');
+          if (btn.dataset.tab === 'tab-chart') renderChartAndTable();
+          if (btn.dataset.tab === 'tab-compare') runCompare();
+          if (btn.dataset.tab === 'tab-tests') runTests();
+        });
+      });
+
+      $('btnRunCompare').addEventListener('click', runCompare);
+      $('btnRunTests').addEventListener('click', runTests);
+
+      // Modal
+      $('btnGuide').addEventListener('click', () => $('guideModal').classList.add('open'));
+      $('btnCloseGuide').addEventListener('click', () => $('guideModal').classList.remove('open'));
+      $('guideModal').addEventListener('click', e => { if (e.target === $('guideModal')) $('guideModal').classList.remove('open'); });
+
+      // INIT
+      syncSlidersToUI();
+      rebuildSlotsGrid();
+      renderUI(false);
+      renderChartAndTable();
+      runCompare();
+      runTests();
+    })();
+  </script>
+</body>
+</html>
